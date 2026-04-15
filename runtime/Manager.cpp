@@ -145,7 +145,7 @@ class DriverDevice : public Device {
     }
     int wait() const override {
         auto result = kInterface->wait();
-        if (!result.ok()) {
+        if (!result.has_value()) {
             LOG(ERROR) << "DriverDevice::wait error: " << result.error().message;
             return convertErrorStatusToResultCode(result.error().code);
         }
@@ -350,7 +350,7 @@ std::vector<bool> DriverDevice::getSupportedOperations(const MetaModel& metaMode
     const Model& model = metaModel.getModel();
 
     auto result = getSupportedOperationsImpl(metaModel);
-    if (!result.ok()) {
+    if (!result.has_value()) {
         LOG(ERROR) << "getSupportedOperations failed with code " << result.error().code << ": "
                    << result.error().message;
         // Set the supported operation vectors to all false, so we won't use this driver.
@@ -523,7 +523,7 @@ std::pair<int, std::shared_ptr<RuntimePreparedModel>> DriverDevice::prepareModel
     auto result =
             kInterface->prepareModel(model, preference, priority, deadline, cache.modelCache,
                                      cache.dataCache, token, metaData, extensionNameAndPrefix);
-    if (!result.ok()) {
+    if (!result.has_value()) {
         LOG(ERROR) << "IDevice::prepareModel() error: " << result.error().message;
         return {convertErrorStatusToResultCode(result.error().code), nullptr};
     }
@@ -546,7 +546,7 @@ std::pair<int, std::unique_ptr<RuntimeMemory>> DriverDevice::allocate(const Memo
                    });
     auto result =
             kInterface->allocate(bufferDesc, preparedModels, desc.inputRoles, desc.outputRoles);
-    if (!result.ok()) {
+    if (!result.has_value()) {
         LOG(ERROR) << "DriverDevice::allocate -- memory allocation on device " << getName()
                    << " failed!";
         return {convertErrorStatusToResultCode(result.error().code), nullptr};
@@ -613,7 +613,7 @@ std::tuple<int, std::vector<OutputShape>, Timing> DriverPreparedModel::execute(
     std::vector<OutputShape> outputShapes;
     Timing timing;
 
-    if (result.ok()) {
+    if (result.has_value()) {
         n = ANEURALNETWORKS_NO_ERROR;
         std::tie(outputShapes, timing) = std::move(result).value();
     } else {
@@ -665,7 +665,7 @@ std::tuple<int, int, ExecuteFencedInfoCallback, Timing> DriverPreparedModel::exe
                 request, waitForHandles, measure, deadline, loopTimeoutDuration,
                 timeoutDurationAfterFence, metaData,
                 TypeManager::get()->getExtensionNameAndPrefix(metaData));
-        if (!result.ok()) {
+        if (!result.has_value()) {
             LOG(ERROR) << "IPreparedModel::executeFenced() error: " << result.error().message;
             VLOG(EXECUTION) << "**executeFenced failed**";
             return {convertErrorStatusToResultCode(result.error().code), -1, nullptr, {}};
@@ -688,7 +688,7 @@ std::tuple<int, int, ExecuteFencedInfoCallback, Timing> DriverPreparedModel::exe
         auto result =
                 mPreparedModel->execute(request, measure, deadline, loopTimeoutDuration, metaData,
                                         TypeManager::get()->getExtensionNameAndPrefix(metaData));
-        if (!result.ok()) {
+        if (!result.has_value()) {
             LOG(ERROR) << "IPreparedModel::execute() error: " << result.error().message;
             return {convertErrorStatusToResultCode(result.error().code), -1, nullptr, {}};
         }
@@ -719,7 +719,7 @@ std::pair<int, std::shared_ptr<RuntimeExecution>> DriverPreparedModel::createReu
     auto result = mPreparedModel->createReusableExecution(
             request, measure, loopTimeoutDuration, metaData,
             TypeManager::get()->getExtensionNameAndPrefix(metaData));
-    if (!result.ok()) {
+    if (!result.has_value()) {
         LOG(ERROR) << "IPreparedModel::createReusableExecution() error: " << result.error().message;
         const int n = convertErrorStatusToResultCode(result.error().code);
         return {n, nullptr};
@@ -751,7 +751,7 @@ std::tuple<int, std::vector<OutputShape>, Timing> DriverExecution::compute(
             auto createResult = burstController->createReusableExecution(
                     kRequest, kMeasure, kLoopTimeoutDuration, kMetaData,
                     TypeManager::get()->getExtensionNameAndPrefix(kMetaData));
-            if (!createResult.ok()) {
+            if (!createResult.has_value()) {
                 LOG(ERROR) << "IBurst::createReusableExecution() error: "
                            << createResult.error().message;
                 const int n = convertErrorStatusToResultCode(createResult.error().code);
@@ -769,7 +769,7 @@ std::tuple<int, std::vector<OutputShape>, Timing> DriverExecution::compute(
 
     CHECK(execution != nullptr);
     auto result = execution->compute(deadline);
-    if (!result.ok()) {
+    if (!result.has_value()) {
         auto [message, code, returnedOutputShapes] = std::move(result).error();
         int n = convertErrorStatusToResultCode(code);
         VLOG(EXECUTION) << "**Execution failed** (ResultCode = " << n << ")";
@@ -809,7 +809,7 @@ std::tuple<int, int, ExecuteFencedInfoCallback, Timing> DriverExecution::compute
     if (isCompliantVersion(kHalVersionV1_3ToApi.canonical, kDeviceFeatureLevel)) {
         auto result =
                 kExecution->computeFenced(waitForHandles, deadline, timeoutDurationAfterFence);
-        if (!result.ok()) {
+        if (!result.has_value()) {
             LOG(ERROR) << "IExecution::computeFenced() error: " << result.error().message;
             VLOG(EXECUTION) << "**computeFenced failed**";
             return {convertErrorStatusToResultCode(result.error().code), -1, nullptr, {}};
@@ -830,7 +830,7 @@ std::tuple<int, int, ExecuteFencedInfoCallback, Timing> DriverExecution::compute
             }
         }
         auto result = kExecution->compute(deadline);
-        if (!result.ok()) {
+        if (!result.has_value()) {
             LOG(ERROR) << "IExecution::compute() error: " << result.error().message;
             return {convertErrorStatusToResultCode(result.error().code), -1, nullptr, {}};
         }
@@ -1033,15 +1033,15 @@ std::pair<int, std::shared_ptr<RuntimePreparedModel>> CpuDevice::prepareModel(
             << "Should never call prepareModel with cache information on CpuDevice";
 
     const Model model = makeModel();
-    if (auto result = validateAndCheckCompliance(model); !result.ok()) {
+    if (auto result = validateAndCheckCompliance(model); !result.has_value()) {
         LOG(ERROR) << "Invalid Model: " << result.error();
         return {ANEURALNETWORKS_OP_FAILED, nullptr};
     }
-    if (auto result = validateAndCheckCompliance(preference); !result.ok()) {
+    if (auto result = validateAndCheckCompliance(preference); !result.has_value()) {
         LOG(ERROR) << "Invalid ExecutionPreference: " << result.error();
         return {ANEURALNETWORKS_OP_FAILED, nullptr};
     }
-    if (auto result = validateAndCheckCompliance(priority); !result.ok()) {
+    if (auto result = validateAndCheckCompliance(priority); !result.has_value()) {
         LOG(ERROR) << "Invalid Priority: " << result.error();
         return {ANEURALNETWORKS_OP_FAILED, nullptr};
     }

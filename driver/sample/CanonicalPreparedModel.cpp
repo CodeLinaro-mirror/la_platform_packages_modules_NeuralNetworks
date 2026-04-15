@@ -137,7 +137,7 @@ ExecutionResult<std::pair<std::vector<OutputShape>, Timing>> PreparedModel::exec
     TimePoint driverStart, driverEnd, deviceStart, deviceEnd;
     if (measure == MeasureTiming::YES) driverStart = Clock::now();
 
-    if (const auto result = validateRequestForModel(request, kModel); !result.ok()) {
+    if (const auto result = validateRequestForModel(request, kModel); !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT) << result.error();
     }
     if (hasDeadlinePassed(deadline)) {
@@ -201,7 +201,7 @@ GeneralResult<std::pair<SyncFence, ExecuteFencedInfoCallback>> PreparedModel::ex
 
     if (const auto result =
                 validateRequestForModel(request, kModel, /*allowUnspecifiedOutput=*/false);
-        !result.ok()) {
+        !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT) << result.error();
     }
     if (std::any_of(waitFor.begin(), waitFor.end(),
