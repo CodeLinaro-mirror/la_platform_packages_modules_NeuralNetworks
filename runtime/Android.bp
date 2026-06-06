@@ -114,9 +114,6 @@ cc_defaults {
                 "libstatssocket",
                 "libvndksupport",
             ],
-            whole_static_libs: [
-                "libprocpartition",
-            ],
         },
         host: {
             cflags: [
@@ -143,6 +140,7 @@ cc_defaults {
         "libhidlmemory",
         "libmath",
         "libneuralnetworks_common",
+        "libruy_static",
         "libtextclassifier_hash_static",
         "libutils",
         "neuralnetworks_types",

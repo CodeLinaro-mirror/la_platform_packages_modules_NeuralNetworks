@@ -238,7 +238,7 @@ int ExecutionBuilder::setInputFromMemory(uint32_t index, const ANeuralNetworksOp
     // region is used. We update the length here because the drivers are still expecting a real
     // length. For other memories that do not allow this semantic, it is checked in
     // MemoryValidatorBase::validate before reaching here.
-    if (validate(memory->getMemory()).ok() && offset == 0 && length == 0) {
+    if (validate(memory->getMemory()).has_value() && offset == 0 && length == 0) {
         length = memory->getSize();
     }
     // TODO validate the rest
@@ -319,7 +319,7 @@ int ExecutionBuilder::setOutputFromMemory(uint32_t index, const ANeuralNetworksO
     // region is used. We update the length here because the drivers are still expecting a real
     // length. For other memories that do not allow this semantic, it is checked in
     // MemoryValidatorBase::validate before reaching here.
-    if (validate(memory->getMemory()).ok() && offset == 0 && length == 0) {
+    if (validate(memory->getMemory()).has_value() && offset == 0 && length == 0) {
         length = memory->getSize();
     }
     // TODO validate the rest

@@ -139,7 +139,7 @@ GeneralResult<std::vector<bool>> Device::getSupportedOperations(const Model& mod
     VLOG(DRIVER) << "sample::Device::getSupportedOperations";
 
     // Validate arguments.
-    if (const auto result = validate(model); !result.ok()) {
+    if (const auto result = validate(model); !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT) << result.error();
     }
 
@@ -167,14 +167,14 @@ GeneralResult<SharedPreparedModel> Device::prepareModel(
     }
 
     // Validate arguments.
-    if (const auto result = validate(model); !result.ok()) {
+    if (const auto result = validate(model); !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT) << "Invalid Model: " << result.error();
     }
-    if (const auto result = validate(preference); !result.ok()) {
+    if (const auto result = validate(preference); !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT)
                << "Invalid ExecutionPreference: " << result.error();
     }
-    if (const auto result = validate(priority); !result.ok()) {
+    if (const auto result = validate(priority); !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT) << "Invalid Priority: " << result.error();
     }
 
@@ -221,7 +221,7 @@ GeneralResult<SharedBuffer> Device::allocate(const BufferDesc& desc,
     };
     if (const auto result = validateMemoryDesc(desc, preparedModels, inputRoles, outputRoles,
                                                getModel, &roles, &operand);
-        !result.ok()) {
+        !result.has_value()) {
         return NN_ERROR(ErrorStatus::INVALID_ARGUMENT)
                << "sample::Device::allocate -- validation failed: " << result.error();
     }

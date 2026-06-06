@@ -108,7 +108,7 @@ int ModelBuilder::addOperand(const ANeuralNetworksOperandType& type) {
             .extraParams = {},
     };
     if (auto result = validateOperandType(operand, info, "ANeuralNetworksModel_addOperand", true);
-        !result.ok()) {
+        !result.has_value()) {
         LOG(ERROR) << result.error();
         return ANEURALNETWORKS_BAD_DATA;
     }
@@ -241,7 +241,7 @@ int ModelBuilder::setOperandSymmPerChannelQuantParams(
     };
     if (auto result = validateOperandSymmPerChannelQuantParams(
                 operand, extraParams, "ANeuralNetworksModel_setOperandSymmPerChannelQuantParams");
-        !result.ok()) {
+        !result.has_value()) {
         LOG(ERROR) << result.error();
         return ANEURALNETWORKS_BAD_DATA;
     }
@@ -407,7 +407,7 @@ int ModelBuilder::addOperation(ANeuralNetworksOperationType type, uint32_t input
     };
     if (auto result = validateOperationButNotOperands(operation, mOperands,
                                                       mReferencedSubgraphsForValidation);
-        !result.ok()) {
+        !result.has_value()) {
         LOG(ERROR) << "Invalid Operation: " << result.error();
         return ANEURALNETWORKS_BAD_DATA;
     }
@@ -436,14 +436,14 @@ int ModelBuilder::identifyInputsAndOutputs(uint32_t inputCount, const uint32_t* 
     NN_VALIDATE_NULL_OR_SIZED("identifyInputsAndOutputs", inputs, inputCount);
     if (auto result = validateOperandList(makeVector(inputs, inputCount), operandCount(),
                                           "ANeuralNetworksModel_identifyInputsAndOutputs inputs");
-        !result.ok()) {
+        !result.has_value()) {
         LOG(ERROR) << result.error();
         return ANEURALNETWORKS_BAD_DATA;
     }
     NN_VALIDATE_NULL_OR_SIZED("identifyInputsAndOutputs", outputs, outputCount);
     if (auto result = validateOperandList(makeVector(outputs, outputCount), operandCount(),
                                           "ANeuralNetworksModel_identifyInputsAndOutputs outputs");
-        !result.ok()) {
+        !result.has_value()) {
         LOG(ERROR) << result.error();
         return ANEURALNETWORKS_BAD_DATA;
     }
@@ -539,7 +539,7 @@ int ModelBuilder::finish() {
     //       validation will not work properly.
     const Model modelForValidation = makeModel();
     const auto maybeVersion = validate(modelForValidation);
-    if (!maybeVersion.ok()) {
+    if (!maybeVersion.has_value()) {
         LOG(ERROR) << "ANeuralNetworksModel_finish called on invalid model: "
                    << maybeVersion.error();
         mInvalidModel = true;

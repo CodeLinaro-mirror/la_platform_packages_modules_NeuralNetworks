@@ -264,7 +264,7 @@ static int copyIBuffers(const SharedBuffer& src, const SharedBuffer& dst,
 #endif  // __ANDROID__
     NN_RETURN_IF_ERROR(n);
     const SharedMemory& memory = runtimeMemory->getMemory();
-    if (!validate(memory).ok()) return ANEURALNETWORKS_OUT_OF_MEMORY;
+    if (!validate(memory).has_value()) return ANEURALNETWORKS_OUT_OF_MEMORY;
     NN_RETURN_IF_ERROR(copyIBufferToMemory(src, memory));
     NN_RETURN_IF_ERROR(copyMemoryToIBuffer(memory, dst, srcMetadata.dimensions));
     return ANEURALNETWORKS_NO_ERROR;
@@ -284,8 +284,8 @@ static int copyInternal(const RuntimeMemory& src, const RuntimeMemory& dst) {
         return ANEURALNETWORKS_BAD_DATA;
     }
 
-    bool srcHasMemory = validate(src.getMemory()).ok();
-    bool dstHasMemory = validate(dst.getMemory()).ok();
+    bool srcHasMemory = validate(src.getMemory()).has_value();
+    bool dstHasMemory = validate(dst.getMemory()).has_value();
     bool srcHasIBuffer = src.getIBuffer() != nullptr;
     bool dstHasIBuffer = dst.getIBuffer() != nullptr;
     if (srcHasIBuffer && dstHasIBuffer) {

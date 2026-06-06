@@ -412,7 +412,7 @@ ndk::ScopedAStatus SamplePreparedModel::executeSynchronously(
     const auto request = std::move(maybeRequest).value();
 
     const auto validationResult = validateRequestForModel(request, model);
-    if (!validationResult.ok()) {
+    if (!validationResult.has_value()) {
         return toAStatus(aidl_hal::ErrorStatus::INVALID_ARGUMENT, validationResult.error());
     }
 
@@ -502,7 +502,7 @@ ndk::ScopedAStatus SamplePreparedModel::executeFenced(
 
     const auto validationResult =
             validateRequestForModel(request, model, /*allowUnspecifiedOutput=*/false);
-    if (!validationResult.ok()) {
+    if (!validationResult.has_value()) {
         return toAStatus(aidl_hal::ErrorStatus::INVALID_ARGUMENT, validationResult.error());
     }
 
@@ -675,7 +675,7 @@ ndk::ScopedAStatus SamplePreparedModel::createReusableExecution(
     VLOG(DRIVER) << "SamplePreparedModel::createReusableExecution";
 
     auto maybeClonedRequest = aidl_hal::utils::clone(halRequest);
-    if (!maybeClonedRequest.ok()) {
+    if (!maybeClonedRequest.has_value()) {
         return toAStatus(aidl_hal::ErrorStatus::GENERAL_FAILURE,
                          maybeClonedRequest.error().message);
     }

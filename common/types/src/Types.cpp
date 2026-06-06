@@ -26,6 +26,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -128,7 +129,7 @@ SyncFence SyncFence::create(base::unique_fd fd) {
 }
 
 Result<SyncFence> SyncFence::create(SharedHandle syncFence) {
-    if (!validate(syncFence).ok()) {
+    if (!validate(syncFence).has_value()) {
         return NN_ERROR() << "Invalid sync fence handle passed to SyncFence::create";
     }
     return SyncFence(std::move(syncFence));

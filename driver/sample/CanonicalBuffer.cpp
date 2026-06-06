@@ -86,7 +86,7 @@ GeneralResult<void> Buffer::copyTo(const SharedMemory& dst) const {
 }
 
 GeneralResult<void> Buffer::copyFrom(const SharedMemory& src, const Dimensions& dimensions) const {
-    if (const auto result = copyFromInternal(src, dimensions, kBuffer); !result.ok()) {
+    if (const auto result = copyFromInternal(src, dimensions, kBuffer); !result.has_value()) {
         kBuffer->setInitialized(false);
         NN_TRY(result);
     }
