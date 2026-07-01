@@ -28,6 +28,9 @@ java_sdk_library {
     static_libs: [
         "android.app.ondeviceintelligence-aconfig-java",
     ],
+    libs: [
+        "android.app.privatecompute.flags-aconfig-java",
+    ],
     aidl: {
         include_dirs: [
             "frameworks/base/core/java",
@@ -66,8 +69,8 @@ java_sdk_library {
     min_sdk_version: "36",
     static_libs: [
         "android.app.ondeviceintelligence-aconfig-java",
-        "modules-utils-infra",
         "modules-utils-handlerexecutor",
+        "modules-utils-infra",
     ],
     aidl: {
         include_dirs: [
