@@ -65,12 +65,16 @@ java_sdk_library {
     impl_library_visibility: [
         "//frameworks/base:__subpackages__",
         "//packages/modules/NeuralNetworks:__subpackages__",
+        "//cts/tests/ondeviceintelligence",
     ],
     min_sdk_version: "36",
     static_libs: [
         "android.app.ondeviceintelligence-aconfig-java",
         "modules-utils-handlerexecutor",
         "modules-utils-infra",
+    ],
+    aconfig_declarations: [
+        "android.app.ondeviceintelligence-aconfig",
     ],
     aidl: {
         include_dirs: [

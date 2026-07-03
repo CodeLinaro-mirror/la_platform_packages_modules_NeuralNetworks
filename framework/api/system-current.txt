@@ -62,6 +62,20 @@ package android.app.ondeviceintelligence {
     field public static final int FEATURE_STATUS_UNAVAILABLE = 0; // 0x0
   }
 
+  @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") public final class GatewaySession implements AutoCloseable {
+    method public void close();
+    method @NonNull public android.os.IBinder getServiceBinder();
+    method @NonNull public android.os.PersistableBundle getServiceMetadata();
+  }
+
+  @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") public interface GatewaySessionCallback {
+    method public void onSessionClosed();
+    method public void onSessionConnected(@NonNull android.app.ondeviceintelligence.GatewaySession);
+    method public void onSessionError(int, @NonNull String);
+    field public static final int SESSION_ERROR_DISCONNECTED = 1; // 0x1
+    field public static final int SESSION_ERROR_NOT_AVAILABLE = 2; // 0x2
+  }
+
   @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_25q4") public final class InferenceInfo implements android.os.Parcelable {
     method public int describeContents();
     method public long getEndTimeMillis();
@@ -115,9 +129,11 @@ package android.app.ondeviceintelligence {
   }
 
   public final class OnDeviceIntelligenceManager {
+    method @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void createGatewaySession(@NonNull android.content.ComponentName, @NonNull java.util.concurrent.Executor, @NonNull android.app.ondeviceintelligence.GatewaySessionCallback);
     method @FlaggedApi("android.app.privatecompute.flags.enable_intent_classification") @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void fetchContentProtectionModel(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.app.ondeviceintelligence.contentprotection.ContentProtectionModel, android.app.ondeviceintelligence.OnDeviceIntelligenceException>);
     method @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q2") @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void fetchEmbeddingModel(@NonNull String, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.app.ondeviceintelligence.embedding.EmbeddingModel, android.app.ondeviceintelligence.OnDeviceIntelligenceException>);
     method @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q2") @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void fetchImageDescriptionModel(@NonNull String, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.app.ondeviceintelligence.imagedescription.ImageDescriptionModel, android.app.ondeviceintelligence.OnDeviceIntelligenceException>);
+    method @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") @NonNull @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public java.util.List<android.content.ComponentName> getAvailableAiGatewayBackends();
     method @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void getFeature(int, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.app.ondeviceintelligence.Feature, android.app.ondeviceintelligence.OnDeviceIntelligenceException>);
     method @RequiresPermission(android.Manifest.permission.USE_ON_DEVICE_INTELLIGENCE) public void getFeatureDetails(@NonNull android.app.ondeviceintelligence.Feature, @NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<android.app.ondeviceintelligence.FeatureDetails, android.app.ondeviceintelligence.OnDeviceIntelligenceException>);
     method @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_25q4") @NonNull @RequiresPermission(android.Manifest.permission.DUMP) public java.util.List<android.app.ondeviceintelligence.InferenceInfo> getLatestInferenceInfo(long);
@@ -352,6 +368,14 @@ package android.app.ondeviceintelligence.imagedescription {
 }
 
 package android.service.ondeviceintelligence {
+
+  @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") public abstract class OnDeviceIntelligenceGatewayService extends android.app.Service {
+    method @Nullable public final android.os.IBinder onBind(@Nullable android.content.Intent);
+    method @NonNull public abstract android.os.IBinder onBindGateway();
+    method @NonNull public abstract android.os.PersistableBundle onGetServiceMetadata();
+    field public static final String KEY_SERVICE_VERSION = "android.service.ondeviceintelligence.key.SERVICE_VERSION";
+    field public static final String SERVICE_INTERFACE = "android.service.ondeviceintelligence.OnDeviceIntelligenceGatewayService";
+  }
 
   public abstract class OnDeviceIntelligenceService extends android.app.Service {
     ctor public OnDeviceIntelligenceService();
