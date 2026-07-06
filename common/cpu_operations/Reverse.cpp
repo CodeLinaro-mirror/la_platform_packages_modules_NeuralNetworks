@@ -18,6 +18,8 @@
 
 #include "Reverse.h"
 
+#include <array>
+
 #include "OperationResolver.h"
 #include "OperationsExecutionUtils.h"
 
@@ -65,9 +67,12 @@ bool reverse(IOperationExecutionContext* context) {
     const tflite::RuntimeShape tensorShape =
             convertShapeToTflshape(context->getInputShape(kInputTensor));
 
-    tflite::reference_ops::Reverse((context->getInputBuffer<int32_t>(kInputAxisTensor))[0],
-                                   tensorShape, context->getInputBuffer<T>(kInputTensor),
-                                   tensorShape, context->getOutputBuffer<T>(kOutputTensor));
+    // The axes array size of 8 matches TFLite's max supported rank (kMaxNumberOfDimensions).
+    // NNAPI REVERSE operates on a single axis (num_axes = 1), so only axes[0] is used.
+    std::array<int32_t, 8> axes = {};
+    axes[0] = (context->getInputBuffer<int32_t>(kInputAxisTensor))[0];
+    tflite::reference_ops::Reverse(axes, 1, tensorShape, context->getInputBuffer<T>(kInputTensor),
+                                   context->getOutputBuffer<T>(kOutputTensor));
     return true;
 }
 
