@@ -370,6 +370,7 @@ package android.app.ondeviceintelligence.imagedescription {
 package android.service.ondeviceintelligence {
 
   @FlaggedApi("android.app.ondeviceintelligence.flags.on_device_intelligence_26q4") public abstract class OnDeviceIntelligenceGatewayService extends android.app.Service {
+    ctor public OnDeviceIntelligenceGatewayService();
     method @Nullable public final android.os.IBinder onBind(@Nullable android.content.Intent);
     method @NonNull public abstract android.os.IBinder onBindGateway();
     method @NonNull public abstract android.os.PersistableBundle onGetServiceMetadata();
