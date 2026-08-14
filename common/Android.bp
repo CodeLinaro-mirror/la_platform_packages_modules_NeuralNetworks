@@ -219,6 +219,8 @@ cc_defaults {
         "-DNAMESPACE_FOR_HASH_FUNCTIONS=farmhash",
         "-DNN_INCLUDE_CPU_IMPLEMENTATION",
         "-DTF_LITE_DISABLE_X86_NEON",
+        // Bulk-suppressed; see b/477268523 for details
+        "-Wno-nontrivial-memcall",
     ],
 }
 
