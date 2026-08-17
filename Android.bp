@@ -43,6 +43,12 @@ cc_defaults {
         "-Werror",
         "-Wextra",
     ],
+    include_dirs: [
+        "external/abseil-cpp",
+    ],
+    header_libs: [
+        "ml_dtypes_headers",
+    ],
     arch: {
         x86: {
             avx2: {
