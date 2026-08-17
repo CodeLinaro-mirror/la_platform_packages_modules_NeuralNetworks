@@ -26,10 +26,10 @@
 #include "Tracing.h"
 
 #ifdef NN_INCLUDE_CPU_IMPLEMENTATION
-#include <tensorflow/lite/kernels/internal/tensor_utils.h>
-
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-parameter"
+#include <tensorflow/lite/kernels/internal/tensor_utils.h>
+
 #pragma clang diagnostic ignored "-Winvalid-partial-specialization"
 #include <unsupported/Eigen/CXX11/Tensor>
 #pragma clang diagnostic pop

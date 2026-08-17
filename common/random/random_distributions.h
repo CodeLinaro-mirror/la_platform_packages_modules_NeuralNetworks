@@ -27,10 +27,11 @@ limitations under the License.
 #undef _USE_MATH_DEFINES
 
 #include <string.h>
-#include <tensorflow/core/lib/bfloat16/bfloat16.h>
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-parameter"
+#include <tensorflow/core/platform/bfloat16.h>
+
 #pragma clang diagnostic ignored "-Winvalid-partial-specialization"
 #include <unsupported/Eigen/CXX11/Tensor>
 #pragma clang diagnostic pop
