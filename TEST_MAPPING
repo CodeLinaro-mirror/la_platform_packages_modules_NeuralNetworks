@@ -11,7 +11,12 @@
   ],
   "presubmit": [
     {
-      "name": "NeuralNetworksTest_utils"
+      "name": "NeuralNetworksTest_utils",
+      "options": [
+        {
+          "coverage-flush": "false"
+        }
+      ]
     },
     {
       "name": "CtsNNAPIJavaTestCases"
